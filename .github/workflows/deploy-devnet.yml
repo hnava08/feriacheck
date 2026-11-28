@@ -27,6 +27,10 @@ jobs:
 
       - name: Build
         run: |
+          # La imagen trae rustup sin default toolchain
+          rustup default stable
+          rustc --version
+          cargo --version
           anchor --version
           solana --version
           rm -f Cargo.lock
