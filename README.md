@@ -31,6 +31,7 @@ Ver `.env.example`:
 
 - `NEXT_PUBLIC_PROGRAM_ID` — lo entrega Steven tras el deploy
 - `NEXT_PUBLIC_RPC_URL` — Devnet RPC
+- `NEXT_PUBLIC_DEMO_MODE` — `true` para demo local; `false` para chain
 
 ## Flujo MVP
 
@@ -42,12 +43,12 @@ Ver `.env.example`:
 ## Estado del repo
 
 Base iniciada por **Harold** (integración).  
-On-chain MVP en branch `onchain` (**Steven**): instrucciones + PDA + IDL de referencia.  
-UI en paralelo (**David**). README final / video: **Linda**.
+On-chain: **Steven** (`programs/feriacheck/`, `ONCHAIN_FOR_DAVID.md`, IDL).  
+Frontend: **David** (UI + modo demo); ver `FRONTEND_FOR_LINDA.md`.  
+README final / video / submit: **Linda**.
 
-Ver contrato on-chain: `programs/feriacheck/README.md`  
-IDL para el front: `app/lib/idl/feriacheck.json`  
-Helper PDA: `getHoldPda()` en `app/lib/feriacheck.ts`
+Helper PDA: `getHoldPda()` en `app/lib/feriacheck.ts`  
+IDL: `app/lib/idl/feriacheck.json`
 
 ## Links
 

@@ -3,7 +3,7 @@ type LogoProps = {
   showWordmark?: boolean;
 };
 
-/** Mark: ticket + check (concept A). Check usa el fondo de la página. */
+/** Mark: ticket stub + check. */
 export function Logo({ className = "", showWordmark = true }: LogoProps) {
   return (
     <span className={`fc-logo ${className}`.trim()} aria-label="FeriaCheck">
@@ -23,7 +23,7 @@ export function Logo({ className = "", showWordmark = true }: LogoProps) {
           d="M180 100.5c9.941 0 18 8.059 18 18s-8.059 18-18 18V100.5z"
         />
         <path
-          fill="var(--bg, #9c1220)"
+          fill="var(--bg, #eef1ee)"
           d="M90 138l22 22 44-52 12 10-56 66-34-34 12-12z"
         />
       </svg>

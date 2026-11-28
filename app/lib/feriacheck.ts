@@ -83,10 +83,11 @@ export function getHoldPda(
   const program =
     typeof programId === "string" ? new PublicKey(programId) : programId;
   const sellerKey = typeof seller === "string" ? new PublicKey(seller) : seller;
-  const buf = Buffer.alloc(8);
-  buf.writeBigUInt64LE(BigInt(holdId.toString()));
+  // Uint8Array para que funcione en browser (sin depender de Buffer de Node)
+  const buf = new Uint8Array(8);
+  new DataView(buf.buffer).setBigUint64(0, BigInt(holdId.toString()), true);
   return PublicKey.findProgramAddressSync(
-    [Buffer.from(HOLD_SEED), sellerKey.toBuffer(), buf],
+    [new TextEncoder().encode(HOLD_SEED), sellerKey.toBuffer(), buf],
     program
   );
 }
