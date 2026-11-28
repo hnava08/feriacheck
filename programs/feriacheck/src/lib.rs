@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-declare_id!("Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS");
+declare_id!("DZ4KvFVXq8eikPmHg2vhNYAUecWGck7vCKhipKcBTwX2");
 
 pub const HOLD_SEED: &[u8] = b"hold";
 pub const MAX_TITLE_LEN: usize = 64;

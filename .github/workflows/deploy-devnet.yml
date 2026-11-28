@@ -46,19 +46,23 @@ jobs:
         run: |
           rm -f Cargo.lock
           cargo generate-lockfile
-          anchor build
-
-      - name: Sync program id
-        run: |
+          # Keypair estable versionado (hackathon Devnet)
+          mkdir -p target/deploy
+          cp programs/feriacheck/deploy/feriacheck-keypair.json target/deploy/feriacheck-keypair.json
           PROGRAM_ID=$(solana address -k target/deploy/feriacheck-keypair.json)
           echo "PROGRAM_ID=$PROGRAM_ID" >> "$GITHUB_ENV"
           echo "PROGRAM_ID=$PROGRAM_ID"
-          sed -i "s/declare_id!(\"[^\"]*\")/declare_id!(\"$PROGRAM_ID\")/" programs/feriacheck/src/lib.rs
-          sed -i "s/feriacheck = \"[^\"]*\"/feriacheck = \"$PROGRAM_ID\"/g" Anchor.toml
           anchor build
 
       - name: Deploy
         run: |
+          BAL=$(solana balance --lamports | awk '{print $1}')
+          echo "balance_lamports=$BAL"
+          if [ "$BAL" -lt 1100000000 ]; then
+            echo "Need >= 1.1 SOL on deployer wallet. Current too low."
+            solana balance
+            exit 1
+          fi
           echo "Deploying PROGRAM_ID=$PROGRAM_ID"
           anchor deploy --provider.cluster devnet
           echo "DEPLOY_OK PROGRAM_ID=$PROGRAM_ID"

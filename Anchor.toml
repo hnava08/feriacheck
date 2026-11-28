@@ -6,10 +6,10 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-feriacheck = "Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS"
+feriacheck = "DZ4KvFVXq8eikPmHg2vhNYAUecWGck7vCKhipKcBTwX2"
 
 [programs.devnet]
-feriacheck = "Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS"
+feriacheck = "DZ4KvFVXq8eikPmHg2vhNYAUecWGck7vCKhipKcBTwX2"
 
 [registry]
 url = "https://api.apr.dev"
