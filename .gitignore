@@ -49,3 +49,5 @@ FERIACHECK_BRIEF.md
 # design tooling local (solo raíz; no afecta app/public/brand)
 .taste-skill/
 /brand/
+
+.deploy-secrets/

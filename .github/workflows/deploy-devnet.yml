@@ -11,9 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Anchor 0.30.1 espera Solana ~1.18 (stable nuevo rompe el build BPF)
       - name: Install Solana
         run: |
-          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          sh -c "$(curl -sSfL https://release.anza.xyz/v1.18.18/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> $GITHUB_PATH
 
       - name: Install Anchor AVM
@@ -43,19 +44,29 @@ jobs:
           solana address
           solana balance || true
 
+      # Cargo nuevo escribe lockfile v4; el cargo de platform-tools no lo lee
       - name: Build
-        run: anchor build
+        run: |
+          rm -f Cargo.lock
+          cargo generate-lockfile
+          sed -i 's/^version = 4$/version = 3/' Cargo.lock
+          anchor build
 
       - name: Sync program id
         run: |
           PROGRAM_ID=$(solana address -k target/deploy/feriacheck-keypair.json)
           echo "PROGRAM_ID=$PROGRAM_ID" >> $GITHUB_ENV
+          echo "PROGRAM_ID=$PROGRAM_ID"
           sed -i "s/declare_id!(\"[^\"]*\")/declare_id!(\"$PROGRAM_ID\")/" programs/feriacheck/src/lib.rs
           sed -i "s/feriacheck = \"[^\"]*\"/feriacheck = \"$PROGRAM_ID\"/g" Anchor.toml
+          sed -i 's/^version = 4$/version = 3/' Cargo.lock || true
           anchor build
 
       - name: Deploy
-        run: anchor deploy --provider.cluster devnet
+        run: |
+          echo "Deploying PROGRAM_ID=$PROGRAM_ID"
+          anchor deploy --provider.cluster devnet
+          echo "DEPLOY_OK PROGRAM_ID=$PROGRAM_ID"
 
       - name: Upload IDL + program id
         uses: actions/upload-artifact@v4
