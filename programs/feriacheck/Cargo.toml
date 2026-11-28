@@ -1,7 +1,7 @@
 [package]
 name = "feriacheck"
 version = "0.1.0"
-description = "FeriaCheck — señas/apartados verificables on-chain"
+description = "FeriaCheck — señas/apartados verificables on-chain (Solana Devnet)"
 edition = "2021"
 
 [lib]
@@ -14,7 +14,7 @@ no-idl = []
 no-log-ix-name = []
 cpi = ["no-entrypoint"]
 default = []
+idl-build = ["anchor-lang/idl-build"]
 
 [dependencies]
-# Steven: descomentar / ajustar al inicializar Anchor
-# anchor-lang = "0.30.1"
+anchor-lang = "0.30.1"

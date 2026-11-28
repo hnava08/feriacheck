@@ -1,6 +1,7 @@
 /**
  * Cliente FeriaCheck (stubs).
- * Harold: reemplazar cuerpos con llamadas reales al programa (Anchor/web3.js).
+ * Harold: conectar con IDL en `app/lib/idl/feriacheck.json` + getHoldPda().
+ * Programa: create_hold / accept_hold / complete_hold / cancel_hold.
  */
 
 import type {
