@@ -1,5 +1,4 @@
 # Deploy FeriaCheck a Devnet.
-# Usa imagen oficial Anchor (toolchain nuevo, soporta crates edition2024).
 # Secret: SOLANA_KEYPAIR = JSON array del id.json.
 name: Deploy Devnet
 
@@ -9,10 +8,28 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    container:
-      image: backpackapp/build:v0.31.0
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      # Agave reciente: platform-tools con cargo que entiende edition2024
+      - name: Install Solana
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
+          solana --version
+
+      - name: Install Anchor 0.31.0
+        run: |
+          cargo install --git https://github.com/coral-xyz/anchor --tag v0.31.0 avm --locked --force
+          avm install 0.31.0
+          avm use 0.31.0
+          echo "$HOME/.avm/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          anchor --version
 
       - name: Configure wallet
         env:
@@ -27,16 +44,8 @@ jobs:
 
       - name: Build
         run: |
-          # Host cargo reciente + MSRV fallback (ver .cargo/config.toml)
-          rustup default stable
-          rustc --version
-          cargo --version
-          anchor --version
-          solana --version
           rm -f Cargo.lock
           cargo generate-lockfile
-          # lockfile v4 -> v3 por si platform-tools es picky
-          sed -i 's/^version = 4$/version = 3/' Cargo.lock || true
           anchor build
 
       - name: Sync program id
