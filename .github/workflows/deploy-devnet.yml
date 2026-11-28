@@ -1,5 +1,6 @@
-# Deploy FeriaCheck a Devnet desde CI.
-# Requiere secret: SOLANA_KEYPAIR = JSON array del id.json.
+# Deploy FeriaCheck a Devnet.
+# Usa imagen oficial Anchor (toolchain nuevo, soporta crates edition2024).
+# Secret: SOLANA_KEYPAIR = JSON array del id.json.
 name: Deploy Devnet
 
 on:
@@ -8,59 +9,33 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    container:
+      image: backpackapp/build:v0.31.0
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install Rust 1.75
-        uses: dtolnay/rust-toolchain@1.75.0
-
-      - name: Install Solana 1.18.18
-        run: |
-          sh -c "$(curl -sSfL https://release.anza.xyz/v1.18.18/install)"
-          echo "$HOME/.local/share/solana/install/active_release/bin" >> $GITHUB_PATH
-
-      - name: Install Anchor 0.30.1
-        run: |
-          cargo install --git https://github.com/coral-xyz/anchor --tag v0.30.1 avm --locked --force
-          avm install 0.30.1
-          avm use 0.30.1
-          echo "$HOME/.avm/bin" >> $GITHUB_PATH
-          echo "$HOME/.cargo/bin" >> $GITHUB_PATH
-          anchor --version
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: npm install
-        run: npm install
 
       - name: Configure wallet
         env:
           SOLANA_KEYPAIR: ${{ secrets.SOLANA_KEYPAIR }}
         run: |
-          mkdir -p ~/.config/solana
-          printf '%s' "$SOLANA_KEYPAIR" > ~/.config/solana/id.json
+          mkdir -p "$HOME/.config/solana"
+          printf '%s' "$SOLANA_KEYPAIR" > "$HOME/.config/solana/id.json"
           solana config set --url https://api.devnet.solana.com
-          solana config set --keypair ~/.config/solana/id.json
+          solana config set --keypair "$HOME/.config/solana/id.json"
           solana address
           solana balance || true
 
       - name: Build
         run: |
+          anchor --version
+          solana --version
           rm -f Cargo.lock
-          cargo +1.75.0 generate-lockfile
-          # Por si el resolver se cuela con crates edition2024
-          cargo +1.75.0 update -p blake3 --precise 1.5.5
-          cargo +1.75.0 update -p zeroize --precise 1.3.0 || true
-          cargo +1.75.0 update -p zeroize_derive --precise 1.3.3 || true
           anchor build
 
       - name: Sync program id
         run: |
           PROGRAM_ID=$(solana address -k target/deploy/feriacheck-keypair.json)
-          echo "PROGRAM_ID=$PROGRAM_ID" >> $GITHUB_ENV
+          echo "PROGRAM_ID=$PROGRAM_ID" >> "$GITHUB_ENV"
           echo "PROGRAM_ID=$PROGRAM_ID"
           sed -i "s/declare_id!(\"[^\"]*\")/declare_id!(\"$PROGRAM_ID\")/" programs/feriacheck/src/lib.rs
           sed -i "s/feriacheck = \"[^\"]*\"/feriacheck = \"$PROGRAM_ID\"/g" Anchor.toml
