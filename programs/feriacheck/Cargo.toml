@@ -17,4 +17,5 @@ default = []
 idl-build = ["anchor-lang/idl-build"]
 
 [dependencies]
-anchor-lang = "0.30.1"
+# Pin exacto: 0.30.x nuevo + crates edition2024 rompen cargo 1.75 de Solana BPF
+anchor-lang = "=0.30.1"

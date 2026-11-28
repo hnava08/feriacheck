@@ -1,5 +1,5 @@
-# Deploy FeriaCheck a Devnet desde CI (si el PC Windows no tiene toolchain).
-# Requiere secret: SOLANA_KEYPAIR = contenido JSON del id.json (array de bytes).
+# Deploy FeriaCheck a Devnet desde CI.
+# Requiere secret: SOLANA_KEYPAIR = JSON array del id.json.
 name: Deploy Devnet
 
 on:
@@ -11,19 +11,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Anchor 0.30.1 espera Solana ~1.18 (stable nuevo rompe el build BPF)
-      - name: Install Solana
+      # Cargo 1.75 = mismo major que platform-tools de Solana 1.18 (no lockfile v4 / no edition2024)
+      - name: Install Rust 1.75
+        uses: dtolnay/rust-toolchain@1.75.0
+
+      - name: Install Solana 1.18.18
         run: |
           sh -c "$(curl -sSfL https://release.anza.xyz/v1.18.18/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> $GITHUB_PATH
 
-      - name: Install Anchor AVM
+      - name: Install Anchor 0.30.1
         run: |
-          cargo install --git https://github.com/coral-xyz/anchor avm --locked --force
+          cargo install --git https://github.com/coral-xyz/anchor --tag v0.30.1 avm --locked --force
           avm install 0.30.1
           avm use 0.30.1
           echo "$HOME/.avm/bin" >> $GITHUB_PATH
           echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+          anchor --version
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -44,12 +48,13 @@ jobs:
           solana address
           solana balance || true
 
-      # Cargo nuevo escribe lockfile v4; el cargo de platform-tools no lo lee
       - name: Build
         run: |
           rm -f Cargo.lock
-          cargo generate-lockfile
-          sed -i 's/^version = 4$/version = 3/' Cargo.lock
+          cargo +1.75.0 generate-lockfile
+          # Pins por si el resolver intenta crates edition2024
+          cargo +1.75.0 update -p zeroize --precise 1.7.0 || true
+          cargo +1.75.0 update -p zeroize_derive --precise 1.4.2 || true
           anchor build
 
       - name: Sync program id
@@ -59,7 +64,6 @@ jobs:
           echo "PROGRAM_ID=$PROGRAM_ID"
           sed -i "s/declare_id!(\"[^\"]*\")/declare_id!(\"$PROGRAM_ID\")/" programs/feriacheck/src/lib.rs
           sed -i "s/feriacheck = \"[^\"]*\"/feriacheck = \"$PROGRAM_ID\"/g" Anchor.toml
-          sed -i 's/^version = 4$/version = 3/' Cargo.lock || true
           anchor build
 
       - name: Deploy
@@ -69,6 +73,7 @@ jobs:
           echo "DEPLOY_OK PROGRAM_ID=$PROGRAM_ID"
 
       - name: Upload IDL + program id
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: feriacheck-devnet
