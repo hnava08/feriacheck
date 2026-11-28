@@ -9,7 +9,7 @@ export const HOLD_SEED = "hold";
 
 /** Placeholder hasta deploy Devnet de Steven — actualizar en .env.local */
 export const DEFAULT_PROGRAM_ID =
-  "Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS";
+  "DZ4KvFVXq8eikPmHg2vhNYAUecWGck7vCKhipKcBTwX2";
 
 export enum HoldStatus {
   Pending = 0,
