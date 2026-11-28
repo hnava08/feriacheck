@@ -1,0 +1,207 @@
+{
+  "address": "Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS",
+  "metadata": {
+    "name": "feriacheck",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "FeriaCheck — señas/apartados verificables"
+  },
+  "instructions": [
+    {
+      "name": "create_hold",
+      "docs": ["Vendedor crea apartado. deposit_amount es registro, no transfer."],
+      "discriminator": [5, 206, 229, 132, 223, 134, 166, 221],
+      "accounts": [
+        { "name": "seller", "writable": true, "signer": true },
+        { "name": "buyer" },
+        {
+          "name": "hold",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [104, 111, 108, 100] },
+              { "kind": "account", "path": "seller" },
+              { "kind": "arg", "path": "hold_id" }
+            ]
+          }
+        },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": [
+        { "name": "hold_id", "type": "u64" },
+        { "name": "item_title", "type": "string" },
+        { "name": "item_description", "type": "string" },
+        { "name": "deposit_amount", "type": "u64" }
+      ]
+    },
+    {
+      "name": "accept_hold",
+      "docs": ["Comprador acepta si Pending."],
+      "discriminator": [161, 16, 141, 30, 244, 252, 86, 192],
+      "accounts": [
+        { "name": "buyer", "signer": true },
+        {
+          "name": "hold",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [104, 111, 108, 100] },
+              { "kind": "account", "path": "hold.seller" },
+              { "kind": "account", "path": "hold.hold_id" }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "complete_hold",
+      "docs": ["Vendedor completa si Accepted."],
+      "discriminator": [44, 73, 155, 183, 218, 75, 33, 46],
+      "accounts": [
+        { "name": "seller", "signer": true },
+        {
+          "name": "hold",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [104, 111, 108, 100] },
+              { "kind": "account", "path": "hold.seller" },
+              { "kind": "account", "path": "hold.hold_id" }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_hold",
+      "docs": ["Vendedor cancela solo si Pending."],
+      "discriminator": [66, 207, 141, 82, 28, 200, 180, 136],
+      "accounts": [
+        { "name": "seller", "signer": true },
+        {
+          "name": "hold",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [104, 111, 108, 100] },
+              { "kind": "account", "path": "hold.seller" },
+              { "kind": "account", "path": "hold.hold_id" }
+            ]
+          }
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Hold",
+      "discriminator": [110, 65, 238, 142, 146, 91, 196, 171]
+    }
+  ],
+  "events": [
+    {
+      "name": "HoldCreated",
+      "discriminator": [151, 126, 140, 207, 163, 56, 160, 216]
+    },
+    {
+      "name": "HoldAccepted",
+      "discriminator": [125, 17, 97, 48, 163, 97, 176, 130]
+    },
+    {
+      "name": "HoldCompleted",
+      "discriminator": [18, 13, 219, 16, 35, 171, 55, 109]
+    },
+    {
+      "name": "HoldCancelled",
+      "discriminator": [140, 91, 138, 205, 234, 142, 77, 75]
+    }
+  ],
+  "errors": [
+    { "code": 6000, "name": "InvalidTitle", "msg": "Título vacío o > 64 chars" },
+    { "code": 6001, "name": "InvalidDescription", "msg": "Descripción > 256 chars" },
+    { "code": 6002, "name": "InvalidDeposit", "msg": "deposit_amount debe ser > 0" },
+    { "code": 6003, "name": "InvalidStatus", "msg": "Estado inválido para esta acción" },
+    { "code": 6004, "name": "UnauthorizedBuyer", "msg": "Solo el comprador puede aceptar" },
+    { "code": 6005, "name": "UnauthorizedSeller", "msg": "Solo el vendedor puede completar/cancelar" }
+  ],
+  "types": [
+    {
+      "name": "Hold",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "seller", "type": "pubkey" },
+          { "name": "buyer", "type": "pubkey" },
+          { "name": "item_title", "type": "string" },
+          { "name": "item_description", "type": "string" },
+          { "name": "deposit_amount", "type": "u64" },
+          { "name": "status", "type": { "defined": { "name": "HoldStatus" } } },
+          { "name": "created_at", "type": "i64" },
+          { "name": "hold_id", "type": "u64" },
+          { "name": "bump", "type": "u8" }
+        ]
+      }
+    },
+    {
+      "name": "HoldStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          { "name": "Pending" },
+          { "name": "Accepted" },
+          { "name": "Completed" },
+          { "name": "Cancelled" }
+        ]
+      }
+    },
+    {
+      "name": "HoldCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "hold", "type": "pubkey" },
+          { "name": "seller", "type": "pubkey" },
+          { "name": "buyer", "type": "pubkey" },
+          { "name": "hold_id", "type": "u64" },
+          { "name": "deposit_amount", "type": "u64" }
+        ]
+      }
+    },
+    {
+      "name": "HoldAccepted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "hold", "type": "pubkey" },
+          { "name": "buyer", "type": "pubkey" },
+          { "name": "hold_id", "type": "u64" }
+        ]
+      }
+    },
+    {
+      "name": "HoldCompleted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "hold", "type": "pubkey" },
+          { "name": "seller", "type": "pubkey" },
+          { "name": "hold_id", "type": "u64" }
+        ]
+      }
+    },
+    {
+      "name": "HoldCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "hold", "type": "pubkey" },
+          { "name": "seller", "type": "pubkey" },
+          { "name": "hold_id", "type": "u64" }
+        ]
+      }
+    }
+  ]
+}

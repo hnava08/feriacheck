@@ -1,75 +1,105 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
-import { feriaCheckClient, MOCK_HOLD } from "@/lib/client";
-import {
-  HOLD_STATUS_LABEL,
-  explorerAddressUrl,
-  type HoldAccount,
-} from "@/lib/feriacheck";
+import { StatusChip } from "@/components/StatusChip";
+import { MOCK_HOLD } from "@/lib/client";
+import { explorerAddressUrl, type HoldAccount } from "@/lib/feriacheck";
+import { formatBs, formatUnix, shortKey } from "@/lib/format";
+import { useFeriaCheck } from "@/lib/useFeriaCheck";
 
 export default function ProofPage() {
   const params = useParams<{ id: string }>();
   const id = params?.id ?? "";
+  const { client, demo } = useFeriaCheck();
   const [hold, setHold] = useState<HoldAccount | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [usingMock, setUsingMock] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
       if (!id) return;
       setError(null);
-      setUsingMock(false);
       try {
-        const data = await feriaCheckClient.fetchHold(id);
-        if (!cancelled) setHold(data);
+        const data = await client.fetchHold(id);
+        if (!cancelled) {
+          if (data) setHold(data);
+          else if (id === "demo") setHold({ ...MOCK_HOLD, publicKey: "demo" });
+          else {
+            setHold(null);
+            setError("No encontramos ese comprobante.");
+          }
+        }
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "Error al cargar");
-          setHold({ ...MOCK_HOLD, publicKey: id });
-          setUsingMock(true);
+          if (id === "demo") setHold({ ...MOCK_HOLD, publicKey: "demo" });
+          else setHold(null);
         }
       }
     }
-    load();
+    void load();
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [client, id]);
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  if (!hold && !error) {
+    return <p className="fc-muted">Cargando comprobante…</p>;
+  }
 
   if (!hold) {
-    return <p className="fc-muted">Cargando comprobante…</p>;
+    return (
+      <div className="fc-rise mx-auto max-w-lg space-y-4">
+        <h1 className="fc-head">Comprobante no encontrado</h1>
+        <p className="fc-muted">{error}</p>
+        <Link href="/holds" className="fc-btn inline-flex">
+          Ir a mis apartados
+        </Link>
+      </div>
+    );
   }
 
   return (
     <div className="fc-rise mx-auto max-w-2xl space-y-8">
-      <header className="space-y-2">
-        <p className="text-[var(--step-small)] uppercase tracking-[0.12em] text-[var(--muted)]">
-          Comprobante FeriaCheck
-        </p>
+      <header className="space-y-3">
+        <p className="fc-kicker">Comprobante público</p>
         <h1 className="fc-head">{hold.itemTitle}</h1>
+        <p className="fc-lead">
+          Cualquiera con este link puede verificar el estado
+          {demo ? " (demo local)" : " on-chain"}.
+        </p>
       </header>
 
       {error ? (
         <p
           className="rounded-[var(--radius)] px-3 py-2 text-sm"
-          style={{ background: "rgba(255,217,220,0.12)", color: "var(--accent)" }}
+          style={{ background: "var(--warm-soft)", color: "var(--warm)" }}
         >
           {error}
-          {usingMock ? " Mostrando mock para maquetar." : ""}
         </p>
       ) : null}
 
       <article
-        className="space-y-6 rounded-[16px] p-6 sm:p-8"
+        className="space-y-6 rounded-[20px] p-6 sm:p-8"
         style={{ background: "var(--field)", color: "var(--field-ink)" }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="fc-chip">{HOLD_STATUS_LABEL[hold.status]}</span>
-          <span className="text-2xl font-medium tracking-tight">
-            {(Number(hold.depositAmount) / 100).toFixed(2)} Bs
+          <StatusChip status={hold.status} dark />
+          <span className="font-[family-name:var(--font-display)] text-3xl tracking-tight">
+            {formatBs(hold.depositAmount)}
           </span>
         </div>
 
@@ -80,23 +110,47 @@ export default function ProofPage() {
         <dl className="grid gap-4 border-t border-white/10 pt-5 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-white/45">Vendedor</dt>
-            <dd className="fc-mono mt-1">{hold.seller}</dd>
+            <dd className="fc-mono mt-1" title={hold.seller}>
+              {shortKey(hold.seller, 6, 6)}
+            </dd>
           </div>
           <div>
             <dt className="text-white/45">Comprador</dt>
-            <dd className="fc-mono mt-1">{hold.buyer}</dd>
+            <dd className="fc-mono mt-1" title={hold.buyer}>
+              {shortKey(hold.buyer, 6, 6)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-white/45">Creado</dt>
+            <dd className="mt-1">{formatUnix(hold.createdAt)}</dd>
+          </div>
+          <div>
+            <dt className="text-white/45">Hold ID</dt>
+            <dd className="mt-1">{String(hold.holdId)}</dd>
           </div>
         </dl>
 
-        <a
-          href={explorerAddressUrl(hold.publicKey)}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex min-h-11 items-center font-medium text-[var(--accent)] underline-offset-4 hover:underline"
-        >
-          Ver en Solana Explorer
-        </a>
+        <div className="flex flex-wrap gap-3 border-t border-white/10 pt-5">
+          <button type="button" className="fc-btn fc-btn--on-dark" onClick={copyLink}>
+            {copied ? "Link copiado" : "Copiar link"}
+          </button>
+          {hold.publicKey !== "demo" ? (
+            <a
+              href={explorerAddressUrl(hold.publicKey)}
+              target="_blank"
+              rel="noreferrer"
+              className="fc-btn fc-btn--ghost-on-dark"
+            >
+              Ver en Explorer
+            </a>
+          ) : null}
+        </div>
       </article>
+
+      <p className="text-[var(--step-small)] text-[var(--muted)]">
+        Estados: Pendiente → Aceptado → Completado (o Cancelado si sigue
+        pendiente). La seña es un registro; el MVP no hace escrow.
+      </p>
     </div>
   );
 }

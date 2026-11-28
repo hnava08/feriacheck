@@ -42,7 +42,9 @@ Ver `.env.example`:
 ## Estado del repo
 
 Base iniciada por **Harold** (integración).  
-On-chain y UI en paralelo. README final / video: **Linda**.
+On-chain: rama / docs de **Steven** (`ONCHAIN_FOR_DAVID.md`, `programs/feriacheck/`).  
+Frontend: rama **`frontend`** (**David**) — pantallas + modo demo; ver `FRONTEND_FOR_LINDA.md`.  
+README final / video / submit: **Linda**.
 
 ## Links
 

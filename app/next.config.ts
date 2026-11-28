@@ -2,10 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  webpack: (config) => {
-    config.externals = [...(config.externals || []), "pino-pretty", "encoding"];
-    return config;
+  images: {
+    formats: ["image/avif", "image/webp"],
   },
+  // Compat Turbopack + wallet adapter
+  serverExternalPackages: ["pino-pretty", "encoding"],
 };
 
 export default nextConfig;
