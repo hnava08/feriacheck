@@ -1,0 +1,3 @@
+# Evita que el resolver elija crates que requieren Rust más nuevo que Solana BPF (1.79).
+[resolver]
+incompatible-rust-versions = "fallback"

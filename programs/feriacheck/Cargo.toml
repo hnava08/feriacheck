@@ -3,6 +3,7 @@ name = "feriacheck"
 version = "0.1.0"
 description = "FeriaCheck — señas/apartados verificables on-chain (Solana Devnet)"
 edition = "2021"
+rust-version = "1.79"
 
 [lib]
 crate-type = ["cdylib", "lib"]
@@ -17,4 +18,4 @@ default = []
 idl-build = ["anchor-lang/idl-build"]
 
 [dependencies]
-anchor-lang = "0.31.0"
+anchor-lang = "=0.31.0"
