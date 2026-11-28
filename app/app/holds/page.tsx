@@ -45,63 +45,58 @@ export default function HoldsPage() {
   }, [connected, publicKey]);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Mis apartados</h1>
-        <p className="mt-1 text-[var(--fc-muted)]">
+    <div className="fc-rise space-y-8">
+      <header className="space-y-3">
+        <h1 className="fc-head">Mis apartados</h1>
+        <p className="fc-lead max-w-xl">
           Como vendedor o comprador. Conectá Phantom en Devnet.
         </p>
-      </div>
+      </header>
 
-      {!connected && (
-        <p className="rounded-md border border-[var(--fc-line)] bg-[var(--fc-surface)] px-4 py-3 text-sm">
-          Conectá tu wallet para ver apartados.
-        </p>
-      )}
+      {!connected ? (
+        <p className="fc-panel fc-muted">Conectá tu wallet para ver apartados.</p>
+      ) : null}
 
-      {error && (
-        <p className="rounded-md bg-[#fff7ed] px-3 py-2 text-sm text-[var(--fc-warn)]">
+      {error ? (
+        <p
+          className="rounded-[var(--radius)] px-3 py-2 text-sm"
+          style={{ background: "rgba(255,217,220,0.12)", color: "var(--accent)" }}
+        >
           {error}
           {usingMock ? " Mostrando mock para maquetar UI." : ""}
         </p>
-      )}
+      ) : null}
 
       <ul className="space-y-3">
         {holds.map((h) => (
-          <li
-            key={String(h.publicKey)}
-            className="rounded-md border border-[var(--fc-line)] bg-[var(--fc-surface)] p-4"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-2">
+          <li key={String(h.publicKey)} className="fc-panel">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="font-medium">{h.itemTitle}</h2>
-                <p className="mt-1 text-sm text-[var(--fc-muted)]">
-                  {h.itemDescription}
-                </p>
+                <h2 className="text-xl font-medium tracking-tight">
+                  {h.itemTitle}
+                </h2>
+                <p className="mt-1 text-[var(--muted)]">{h.itemDescription}</p>
               </div>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                  h.status === HoldStatus.Completed
-                    ? "bg-[var(--fc-accent-soft)] text-[var(--fc-accent)]"
-                    : "bg-[#f5f0e8] text-[var(--fc-muted)]"
-                }`}
-              >
-                {HOLD_STATUS_LABEL[h.status]}
-              </span>
+              <span className="fc-chip">{HOLD_STATUS_LABEL[h.status]}</span>
             </div>
-            <div className="mt-3 flex flex-wrap gap-3 text-sm">
+            <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
               <span>
-                Seña:{" "}
+                Seña{" "}
                 <strong>
                   {(Number(h.depositAmount) / 100).toFixed(2)} Bs
                 </strong>
               </span>
               <Link
                 href={`/proof/${h.publicKey}`}
-                className="font-medium text-[var(--fc-accent)] hover:underline"
+                className="font-medium text-[var(--accent)] underline-offset-4 hover:underline"
               >
-                Ver comprobante →
+                Ver comprobante
               </Link>
+              {h.status === HoldStatus.Pending ? (
+                <span className="text-[var(--step-small)] text-[var(--muted)]">
+                  Esperando aceptación
+                </span>
+              ) : null}
             </div>
           </li>
         ))}

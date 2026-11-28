@@ -45,3 +45,6 @@ id.json
 
 # brief interno del equipo (no público)
 FERIACHECK_BRIEF.md
+
+# design tooling local
+.taste-skill/

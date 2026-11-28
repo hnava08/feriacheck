@@ -40,50 +40,51 @@ export default function ProofPage() {
   }, [id]);
 
   if (!hold) {
-    return (
-      <p className="text-sm text-[var(--fc-muted)]">Cargando comprobante…</p>
-    );
+    return <p className="fc-muted">Cargando comprobante…</p>;
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="text-sm uppercase tracking-wide text-[var(--fc-muted)]">
+    <div className="fc-rise mx-auto max-w-2xl space-y-8">
+      <header className="space-y-2">
+        <p className="text-[var(--step-small)] uppercase tracking-[0.12em] text-[var(--muted)]">
           Comprobante FeriaCheck
         </p>
-        <h1 className="mt-1 text-2xl font-semibold">{hold.itemTitle}</h1>
-      </div>
+        <h1 className="fc-head">{hold.itemTitle}</h1>
+      </header>
 
-      {error && (
-        <p className="rounded-md bg-[#fff7ed] px-3 py-2 text-sm text-[var(--fc-warn)]">
+      {error ? (
+        <p
+          className="rounded-[var(--radius)] px-3 py-2 text-sm"
+          style={{ background: "rgba(255,217,220,0.12)", color: "var(--accent)" }}
+        >
           {error}
           {usingMock ? " Mostrando mock para maquetar." : ""}
         </p>
-      )}
+      ) : null}
 
-      <article className="space-y-4 rounded-md border border-[var(--fc-line)] bg-[var(--fc-surface)] p-6 shadow-sm">
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+      <article
+        className="space-y-6 rounded-[16px] p-6 sm:p-8"
+        style={{ background: "var(--field)", color: "var(--field-ink)" }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="fc-chip">{HOLD_STATUS_LABEL[hold.status]}</span>
+          <span className="text-2xl font-medium tracking-tight">
+            {(Number(hold.depositAmount) / 100).toFixed(2)} Bs
+          </span>
+        </div>
+
+        <p className="text-lg text-white/70">
+          {hold.itemDescription || "Sin detalle"}
+        </p>
+
+        <dl className="grid gap-4 border-t border-white/10 pt-5 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-[var(--fc-muted)]">Estado</dt>
-            <dd className="font-medium">{HOLD_STATUS_LABEL[hold.status]}</dd>
+            <dt className="text-white/45">Vendedor</dt>
+            <dd className="fc-mono mt-1">{hold.seller}</dd>
           </div>
           <div>
-            <dt className="text-[var(--fc-muted)]">Seña</dt>
-            <dd className="font-medium">
-              {(Number(hold.depositAmount) / 100).toFixed(2)} Bs
-            </dd>
-          </div>
-          <div className="sm:col-span-2">
-            <dt className="text-[var(--fc-muted)]">Detalle</dt>
-            <dd>{hold.itemDescription || "—"}</dd>
-          </div>
-          <div>
-            <dt className="text-[var(--fc-muted)]">Vendedor</dt>
-            <dd className="break-all font-mono text-xs">{hold.seller}</dd>
-          </div>
-          <div>
-            <dt className="text-[var(--fc-muted)]">Comprador</dt>
-            <dd className="break-all font-mono text-xs">{hold.buyer}</dd>
+            <dt className="text-white/45">Comprador</dt>
+            <dd className="fc-mono mt-1">{hold.buyer}</dd>
           </div>
         </dl>
 
@@ -91,9 +92,9 @@ export default function ProofPage() {
           href={explorerAddressUrl(hold.publicKey)}
           target="_blank"
           rel="noreferrer"
-          className="inline-block text-sm font-medium text-[var(--fc-accent)] hover:underline"
+          className="inline-flex min-h-11 items-center font-medium text-[var(--accent)] underline-offset-4 hover:underline"
         >
-          Ver en Solana Explorer →
+          Ver en Solana Explorer
         </a>
       </article>
     </div>

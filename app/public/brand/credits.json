@@ -1,0 +1,50 @@
+[
+ {
+  "file": "app/public/brand/feria.jpg",
+  "media": "image",
+  "ref": "openverse:1b20af75-79a8-4d9f-9656-0880e48808fc",
+  "title": "CALLE LINARES OR WITCHES MARKET, LA PAZ, BOLIVIA",
+  "creator": "JERRYE AND ROY KLOTZ MD",
+  "creatorUrl": "https://commons.wikimedia.org/wiki/User:KLOTZ",
+  "date": null,
+  "license": "CC BY-SA 3.0",
+  "licenseCode": "by-sa",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "creditRequired": true,
+  "page": "https://commons.wikimedia.org/w/index.php?curid=24651913",
+  "via": "Wikimedia Commons",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/CALLE_LINARES_OR_WITCHES_MARKET%2C_LA_PAZ%2C_BOLIVIA.jpg/1920px-CALLE_LINARES_OR_WITCHES_MARKET%2C_LA_PAZ%2C_BOLIVIA.jpg",
+  "width": 1920,
+  "height": 2845,
+  "bytes": 989150,
+  "credit": "\"CALLE LINARES OR WITCHES MARKET, LA PAZ, BOLIVIA\" by JERRYE AND ROY KLOTZ MD, CC BY-SA 3.0, via Wikimedia Commons",
+  "notes": [
+   "Share-alike: an altered version (recoloured, combined with other pictures) must be shared under the same licence."
+  ],
+  "saved": "2026-11-28T17:51:30.365Z"
+ },
+ {
+  "file": "app/public/brand/santacruz.jpg",
+  "media": "image",
+  "ref": "openverse:abdb0cb2-7f1e-41e7-acf6-4fc7afcfd7be",
+  "title": "Edificios en Equipetrol, Santa Cruz de la Sierra, Bolivia",
+  "creator": "EEJCC",
+  "creatorUrl": "https://commons.wikimedia.org/wiki/User:EEJCC",
+  "date": null,
+  "license": "CC BY-SA 4.0",
+  "licenseCode": "by-sa",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "creditRequired": true,
+  "page": "https://commons.wikimedia.org/w/index.php?curid=86303469",
+  "via": "Wikimedia Commons",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Edificios_en_Equipetrol%2C_Santa_Cruz_de_la_Sierra%2C_Bolivia.jpg/1920px-Edificios_en_Equipetrol%2C_Santa_Cruz_de_la_Sierra%2C_Bolivia.jpg",
+  "width": 1920,
+  "height": 1440,
+  "bytes": 865528,
+  "credit": "\"Edificios en Equipetrol, Santa Cruz de la Sierra, Bolivia\" by EEJCC, CC BY-SA 4.0, via Wikimedia Commons",
+  "notes": [
+   "Share-alike: an altered version (recoloured, combined with other pictures) must be shared under the same licence."
+  ],
+  "saved": "2026-11-28T17:51:37.178Z"
+ }
+]

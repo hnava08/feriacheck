@@ -41,94 +41,106 @@ export default function CreatePage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Crear apartado</h1>
-        <p className="mt-1 text-[var(--fc-muted)]">
-          Como vendedor: registrá la seña del ítem. No mueve plata on-chain en
-          el MVP; solo deja el comprobante.
+    <div className="fc-rise mx-auto max-w-xl space-y-8">
+      <header className="space-y-3">
+        <h1 className="fc-head">Crear apartado</h1>
+        <p className="fc-lead">
+          Como vendedor: registrá la seña. En el MVP no mueve plata — deja el
+          comprobante on-chain.
         </p>
-      </div>
+      </header>
 
-      <form
-        onSubmit={onSubmit}
-        className="space-y-4 rounded-md border border-[var(--fc-line)] bg-[var(--fc-surface)] p-5"
-      >
-        <label className="block space-y-1 text-sm">
-          <span className="font-medium">Ítem</span>
+      <form onSubmit={onSubmit} className="fc-panel space-y-5">
+        <div>
+          <label className="fc-label" htmlFor="title">
+            Ítem
+          </label>
           <input
+            id="title"
             required
             maxLength={TITLE_MAX}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Ej. iPhone 12 — La Ramada"
-            className="w-full rounded-md border border-[var(--fc-line)] bg-white px-3 py-2"
+            className="fc-field"
           />
-        </label>
+        </div>
 
-        <label className="block space-y-1 text-sm">
-          <span className="font-medium">Detalle</span>
+        <div>
+          <label className="fc-label" htmlFor="description">
+            Detalle
+          </label>
           <textarea
+            id="description"
             maxLength={DESCRIPTION_MAX}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
             placeholder="Condiciones de la seña / retiro"
-            className="w-full rounded-md border border-[var(--fc-line)] bg-white px-3 py-2"
+            className="fc-field"
           />
-        </label>
+        </div>
 
-        <label className="block space-y-1 text-sm">
-          <span className="font-medium">Wallet del comprador</span>
+        <div>
+          <label className="fc-label" htmlFor="buyer">
+            Wallet del comprador
+          </label>
           <input
+            id="buyer"
             required
             value={buyer}
             onChange={(e) => setBuyer(e.target.value)}
-            placeholder="Pubkey Solana del comprador"
-            className="w-full rounded-md border border-[var(--fc-line)] bg-white px-3 py-2 font-mono text-xs"
+            placeholder="Pubkey Solana"
+            className="fc-field fc-mono"
           />
-        </label>
+        </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block space-y-1 text-sm">
-            <span className="font-medium">Seña (Bs)</span>
+          <div>
+            <label className="fc-label" htmlFor="deposit">
+              Seña (Bs)
+            </label>
             <input
+              id="deposit"
               required
               type="number"
               min="0"
               step="0.01"
               value={depositBs}
               onChange={(e) => setDepositBs(e.target.value)}
-              className="w-full rounded-md border border-[var(--fc-line)] bg-white px-3 py-2"
+              className="fc-field"
             />
-          </label>
-          <label className="block space-y-1 text-sm">
-            <span className="font-medium">Hold ID</span>
+          </div>
+          <div>
+            <label className="fc-label" htmlFor="holdId">
+              Hold ID
+            </label>
             <input
+              id="holdId"
               required
               type="number"
               min="0"
               value={holdId}
               onChange={(e) => setHoldId(e.target.value)}
-              className="w-full rounded-md border border-[var(--fc-line)] bg-white px-3 py-2"
+              className="fc-field"
             />
-            <span className="text-xs text-[var(--fc-muted)]">
-              Temporal hasta que Steven defina el id on-chain.
-            </span>
-          </label>
+            <p className="mt-1 text-[var(--step-small)] text-[var(--muted)]">
+              Temporal hasta el esquema final de Steven.
+            </p>
+          </div>
         </div>
 
-        {error && (
-          <p className="rounded-md bg-[#fef2f2] px-3 py-2 text-sm text-[var(--fc-warn)]">
+        {error ? (
+          <p
+            className="rounded-[var(--radius)] px-3 py-2 text-sm"
+            style={{ background: "rgba(255,217,220,0.15)", color: "var(--accent)" }}
+            role="alert"
+          >
             {error}
           </p>
-        )}
+        ) : null}
 
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-md bg-[var(--fc-accent)] px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60"
-        >
+        <button type="submit" disabled={pending} className="fc-btn w-full sm:w-auto">
           {pending ? "Creando…" : "Crear en Devnet"}
         </button>
       </form>
