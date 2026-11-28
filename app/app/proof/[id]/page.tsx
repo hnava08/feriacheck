@@ -1,36 +1,49 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
-import { feriaCheckClient, MOCK_HOLD } from "@/lib/client";
+import { feriaCheckClient } from "@/lib/client";
 import {
   HOLD_STATUS_LABEL,
   explorerAddressUrl,
   type HoldAccount,
 } from "@/lib/feriacheck";
+import { Toast, type ToastState } from "@/components/Toast";
+import { EmptyState } from "@/components/EmptyState";
 
 export default function ProofPage() {
   const params = useParams<{ id: string }>();
   const id = params?.id ?? "";
   const [hold, setHold] = useState<HoldAccount | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [usingMock, setUsingMock] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState<ToastState>(null);
+  const closeToast = useCallback(() => setToast(null), []);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
       if (!id) return;
+      setLoading(true);
       setError(null);
-      setUsingMock(false);
+      setHold(null);
       try {
         const data = await feriaCheckClient.fetchHold(id);
-        if (!cancelled) setHold(data);
+        if (!cancelled) {
+          if (!data) setError("No encontramos este comprobante.");
+          else setHold(data);
+        }
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Error al cargar");
-          setHold({ ...MOCK_HOLD, publicKey: id });
-          setUsingMock(true);
+          setError(
+            err instanceof Error
+              ? err.message
+              : "No pudimos cargar el comprobante."
+          );
         }
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     }
     load();
@@ -39,64 +52,86 @@ export default function ProofPage() {
     };
   }, [id]);
 
-  if (!hold) {
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setToast({ kind: "success", message: "Link copiado." });
+    } catch {
+      setToast({
+        kind: "error",
+        message: "No se pudo copiar. Usá la barra de dirección.",
+      });
+    }
+  }
+
+  if (loading) {
     return <p className="fc-muted">Cargando comprobante…</p>;
+  }
+
+  if (error || !hold) {
+    return (
+      <div className="fc-rise space-y-6">
+        <EmptyState
+          title="Comprobante no disponible"
+          body={error ?? "Revisá el link o creá un apartado nuevo."}
+          actionHref="/create"
+          actionLabel="Crear apartado"
+        />
+        <Link href="/holds" className="fc-nav-link text-[var(--step-small)]">
+          Ir a mis apartados
+        </Link>
+      </div>
+    );
   }
 
   return (
     <div className="fc-rise mx-auto max-w-2xl space-y-8">
       <header className="space-y-2">
-        <p className="text-[var(--step-small)] uppercase tracking-[0.12em] text-[var(--muted)]">
-          Comprobante FeriaCheck
+        <p className="text-[var(--step-small)] text-[var(--muted)]">
+          Comprobante
         </p>
         <h1 className="fc-head">{hold.itemTitle}</h1>
       </header>
 
-      {error ? (
-        <p
-          className="rounded-[var(--radius)] px-3 py-2 text-sm"
-          style={{ background: "rgba(255,217,220,0.12)", color: "var(--accent)" }}
-        >
-          {error}
-          {usingMock ? " Mostrando mock para maquetar." : ""}
-        </p>
-      ) : null}
-
-      <article
-        className="space-y-6 rounded-[16px] p-6 sm:p-8"
-        style={{ background: "var(--field)", color: "var(--field-ink)" }}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <article className="fc-proof space-y-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
           <span className="fc-chip">{HOLD_STATUS_LABEL[hold.status]}</span>
-          <span className="text-2xl font-medium tracking-tight">
+          <span className="text-xl font-semibold tracking-tight">
             {(Number(hold.depositAmount) / 100).toFixed(2)} Bs
           </span>
         </div>
 
-        <p className="text-lg text-white/70">
-          {hold.itemDescription || "Sin detalle"}
-        </p>
+        {hold.itemDescription ? (
+          <p className="m-0 text-[var(--muted)]">{hold.itemDescription}</p>
+        ) : null}
 
-        <dl className="grid gap-4 border-t border-white/10 pt-5 text-sm sm:grid-cols-2">
+        <dl className="m-0 grid gap-4 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-white/45">Vendedor</dt>
+            <dt className="fc-muted">Vendedor</dt>
             <dd className="fc-mono mt-1">{hold.seller}</dd>
           </div>
           <div>
-            <dt className="text-white/45">Comprador</dt>
+            <dt className="fc-muted">Comprador</dt>
             <dd className="fc-mono mt-1">{hold.buyer}</dd>
           </div>
         </dl>
 
-        <a
-          href={explorerAddressUrl(hold.publicKey)}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex min-h-11 items-center font-medium text-[var(--accent)] underline-offset-4 hover:underline"
-        >
-          Ver en Solana Explorer
-        </a>
+        <div className="fc-share-row pt-1">
+          <button type="button" className="fc-btn" onClick={copyLink}>
+            Copiar link
+          </button>
+          <a
+            href={explorerAddressUrl(hold.publicKey)}
+            target="_blank"
+            rel="noreferrer"
+            className="fc-btn fc-btn--ghost"
+          >
+            Ver en la red
+          </a>
+        </div>
       </article>
+
+      <Toast toast={toast} onClose={closeToast} />
     </div>
   );
 }

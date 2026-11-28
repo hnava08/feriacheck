@@ -3,28 +3,30 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useWallet } from "@solana/wallet-adapter-react";
-import { feriaCheckClient, MOCK_HOLD } from "@/lib/client";
+import { feriaCheckClient } from "@/lib/client";
 import {
   HOLD_STATUS_LABEL,
   type HoldAccount,
   HoldStatus,
 } from "@/lib/feriacheck";
+import { EmptyState } from "@/components/EmptyState";
 
 export default function HoldsPage() {
   const { publicKey, connected } = useWallet();
   const [holds, setHolds] = useState<HoldAccount[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [usingMock, setUsingMock] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
       setError(null);
-      setUsingMock(false);
       if (!connected || !publicKey) {
         setHolds([]);
+        setLoading(false);
         return;
       }
+      setLoading(true);
       try {
         const list = await feriaCheckClient.listHoldsForWallet(
           publicKey.toBase58()
@@ -32,10 +34,15 @@ export default function HoldsPage() {
         if (!cancelled) setHolds(list);
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Error al listar");
-          setHolds([MOCK_HOLD]);
-          setUsingMock(true);
+          setHolds([]);
+          setError(
+            err instanceof Error
+              ? err.message
+              : "No pudimos cargar tus apartados."
+          );
         }
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     }
     load();
@@ -48,38 +55,52 @@ export default function HoldsPage() {
     <div className="fc-rise space-y-8">
       <header className="space-y-3">
         <h1 className="fc-head">Mis apartados</h1>
-        <p className="fc-lead max-w-xl">
-          Como vendedor o comprador. Conectá Phantom en Devnet.
+        <p className="fc-lead max-w-md">
+          Los que creaste o te pidieron confirmar.
         </p>
       </header>
 
       {!connected ? (
-        <p className="fc-panel fc-muted">Conectá tu wallet para ver apartados.</p>
+        <EmptyState
+          title="Conectá tu wallet"
+          body="Así vemos los apartados vinculados a tu cuenta."
+        />
       ) : null}
 
-      {error ? (
-        <p
-          className="rounded-[var(--radius)] px-3 py-2 text-sm"
-          style={{ background: "rgba(255,217,220,0.12)", color: "var(--accent)" }}
-        >
-          {error}
-          {usingMock ? " Mostrando mock para maquetar UI." : ""}
+      {connected && loading ? (
+        <p className="fc-muted" role="status">
+          Cargando…
         </p>
       ) : null}
 
-      <ul className="space-y-3">
+      {connected && error ? (
+        <p className="fc-notice" role="status">
+          {error}
+        </p>
+      ) : null}
+
+      {connected && !loading && !error && holds.length === 0 ? (
+        <EmptyState
+          title="Todavía no hay nada acá"
+          body="Cuando crees un apartado, aparece en esta lista."
+          actionHref="/create"
+          actionLabel="Crear apartado"
+        />
+      ) : null}
+
+      <ul className="m-0 list-none p-0">
         {holds.map((h) => (
-          <li key={String(h.publicKey)} className="fc-panel">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="text-xl font-medium tracking-tight">
-                  {h.itemTitle}
-                </h2>
-                <p className="mt-1 text-[var(--muted)]">{h.itemDescription}</p>
-              </div>
+          <li key={String(h.publicKey)} className="fc-row">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="m-0 text-lg font-semibold tracking-tight">
+                {h.itemTitle}
+              </h2>
               <span className="fc-chip">{HOLD_STATUS_LABEL[h.status]}</span>
             </div>
-            <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
+            {h.itemDescription ? (
+              <p className="mt-1 mb-0 text-[var(--muted)]">{h.itemDescription}</p>
+            ) : null}
+            <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
               <span>
                 Seña{" "}
                 <strong>
@@ -88,13 +109,13 @@ export default function HoldsPage() {
               </span>
               <Link
                 href={`/proof/${h.publicKey}`}
-                className="font-medium text-[var(--accent)] underline-offset-4 hover:underline"
+                className="font-semibold text-[var(--accent)] underline-offset-2 hover:underline"
               >
                 Ver comprobante
               </Link>
               {h.status === HoldStatus.Pending ? (
                 <span className="text-[var(--step-small)] text-[var(--muted)]">
-                  Esperando aceptación
+                  Esperando confirmación
                 </span>
               ) : null}
             </div>

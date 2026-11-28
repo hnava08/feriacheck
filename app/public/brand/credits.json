@@ -46,5 +46,53 @@
    "Share-alike: an altered version (recoloured, combined with other pictures) must be shared under the same licence."
   ],
   "saved": "2026-11-28T17:51:37.178Z"
+ },
+ {
+  "file": "santacruz.jpg",
+  "media": "image",
+  "ref": "openverse:abdb0cb2-7f1e-41e7-acf6-4fc7afcfd7be",
+  "title": "Edificios en Equipetrol, Santa Cruz de la Sierra, Bolivia",
+  "creator": "EEJCC",
+  "creatorUrl": "https://commons.wikimedia.org/wiki/User:EEJCC",
+  "date": null,
+  "license": "CC BY-SA 4.0",
+  "licenseCode": "by-sa",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "creditRequired": true,
+  "page": "https://commons.wikimedia.org/w/index.php?curid=86303469",
+  "via": "Wikimedia Commons",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Edificios_en_Equipetrol%2C_Santa_Cruz_de_la_Sierra%2C_Bolivia.jpg/1920px-Edificios_en_Equipetrol%2C_Santa_Cruz_de_la_Sierra%2C_Bolivia.jpg",
+  "width": 1920,
+  "height": 1440,
+  "bytes": 865528,
+  "credit": "\"Edificios en Equipetrol, Santa Cruz de la Sierra, Bolivia\" by EEJCC, CC BY-SA 4.0, via Wikimedia Commons",
+  "notes": [
+   "Share-alike: an altered version (recoloured, combined with other pictures) must be shared under the same licence."
+  ],
+  "saved": "2026-11-28T18:17:20.384Z"
+ },
+ {
+  "file": "santacruz-aerea.jpg",
+  "media": "image",
+  "ref": "openverse:caea7a30-34cf-4faf-a603-eef74b8029d2",
+  "title": "Vista Aérea de Santa Cruz de la Sierra, Bolivia",
+  "creator": "EEJCC",
+  "creatorUrl": "https://commons.wikimedia.org/wiki/User:EEJCC",
+  "date": null,
+  "license": "CC BY-SA 4.0",
+  "licenseCode": "by-sa",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "creditRequired": true,
+  "page": "https://commons.wikimedia.org/w/index.php?curid=86303475",
+  "via": "Wikimedia Commons",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Vista_A%C3%A9rea_de_Santa_Cruz_de_la_Sierra%2C_Bolivia.jpg/1920px-Vista_A%C3%A9rea_de_Santa_Cruz_de_la_Sierra%2C_Bolivia.jpg",
+  "width": 1920,
+  "height": 1440,
+  "bytes": 1406733,
+  "credit": "\"Vista Aérea de Santa Cruz de la Sierra, Bolivia\" by EEJCC, CC BY-SA 4.0, via Wikimedia Commons",
+  "notes": [
+   "Share-alike: an altered version (recoloured, combined with other pictures) must be shared under the same licence."
+  ],
+  "saved": "2026-11-28T18:17:23.734Z"
  }
 ]

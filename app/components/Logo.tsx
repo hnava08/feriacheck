@@ -3,7 +3,7 @@ type LogoProps = {
   showWordmark?: boolean;
 };
 
-/** Mark: ticket stub + check. Check uses page ground so it reads on any tint. */
+/** Mark: ticket + check (concept A). Check usa el fondo de la página. */
 export function Logo({ className = "", showWordmark = true }: LogoProps) {
   return (
     <span className={`fc-logo ${className}`.trim()} aria-label="FeriaCheck">

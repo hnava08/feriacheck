@@ -1,7 +1,20 @@
 import type { Metadata } from "next";
+import { Outfit, Fraunces } from "next/font/google";
 import { WalletProvider } from "@/components/WalletProvider";
 import { AppShell } from "@/components/AppShell";
 import "./globals.css";
+
+const sans = Outfit({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const display = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "FeriaCheck",
@@ -18,23 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
-      <head>
-        <link rel="preconnect" href="https://api.fontshare.com" />
-        <link
-          rel="preconnect"
-          href="https://cdn.fontshare.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://api.fontshare.com/v2/css?f[]=gambarino@400&display=swap"
-          rel="stylesheet"
-        />
-        <link
-          href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="es" className={`${sans.variable} ${display.variable}`}>
       <body>
         <WalletProvider>
           <AppShell>{children}</AppShell>
