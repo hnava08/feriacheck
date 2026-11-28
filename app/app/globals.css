@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --fc-bg: #f3efe6;
+  --fc-surface: #fffdf8;
+  --fc-ink: #1c1914;
+  --fc-muted: #5c564c;
+  --fc-line: #ddd4c4;
+  --fc-accent: #0f6b4c;
+  --fc-accent-soft: #d8f0e4;
+  --fc-warn: #9a3412;
+}
+
+body {
+  color: var(--fc-ink);
+  background: var(--fc-bg);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.wallet-adapter-button {
+  height: 2.25rem !important;
+  font-size: 0.875rem !important;
+}
