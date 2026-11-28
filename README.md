@@ -42,7 +42,12 @@ Ver `.env.example`:
 ## Estado del repo
 
 Base iniciada por **Harold** (integración).  
-On-chain y UI en paralelo. README final / video: **Linda**.
+On-chain MVP en branch `onchain` (**Steven**): instrucciones + PDA + IDL de referencia.  
+UI en paralelo (**David**). README final / video: **Linda**.
+
+Ver contrato on-chain: `programs/feriacheck/README.md`  
+IDL para el front: `app/lib/idl/feriacheck.json`  
+Helper PDA: `getHoldPda()` en `app/lib/feriacheck.ts`
 
 ## Links
 

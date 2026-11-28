@@ -3,7 +3,13 @@
  * Harold unifica si Steven/David divergen. No cambiar sin avisar.
  */
 
+import { PublicKey } from "@solana/web3.js";
+
 export const HOLD_SEED = "hold";
+
+/** Placeholder hasta deploy Devnet de Steven — actualizar en .env.local */
+export const DEFAULT_PROGRAM_ID =
+  "Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS";
 
 export enum HoldStatus {
   Pending = 0,
@@ -59,12 +65,29 @@ export type FeriaCheckClient = {
 };
 
 export function getProgramId(): string {
-  return process.env.NEXT_PUBLIC_PROGRAM_ID ?? "";
+  return process.env.NEXT_PUBLIC_PROGRAM_ID || DEFAULT_PROGRAM_ID;
 }
 
 export function getRpcUrl(): string {
   return (
     process.env.NEXT_PUBLIC_RPC_URL ?? "https://api.devnet.solana.com"
+  );
+}
+
+/** PDA: seeds = ["hold", seller, hold_id_le_bytes] */
+export function getHoldPda(
+  programId: PublicKey | string,
+  seller: PublicKey | string,
+  holdId: number | bigint | string
+): [PublicKey, number] {
+  const program =
+    typeof programId === "string" ? new PublicKey(programId) : programId;
+  const sellerKey = typeof seller === "string" ? new PublicKey(seller) : seller;
+  const buf = Buffer.alloc(8);
+  buf.writeBigUInt64LE(BigInt(holdId.toString()));
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from(HOLD_SEED), sellerKey.toBuffer(), buf],
+    program
   );
 }
 

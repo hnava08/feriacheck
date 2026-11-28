@@ -1,6 +1,7 @@
 /**
  * Cliente FeriaCheck.
- * Mientras no haya Program ID / integración, las acciones fallan con mensaje de producto.
+ * IDL: `app/lib/idl/feriacheck.json` · PDA: `getHoldPda()`.
+ * Mientras no haya deploy real, las acciones fallan con mensaje de producto.
  */
 
 import type {
