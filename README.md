@@ -53,6 +53,8 @@ Entrega esperada del track: producto usable, demo en vivo, video corto y submit 
 ## Links
 
 - App: https://feriacheck.vercel.app  
+- Privacidad: https://feriacheck.vercel.app/privacidad  
+- Términos: https://feriacheck.vercel.app/terminos  
 - Hackathon: https://hack.dev3pack.xyz/  
 - Submit: https://app.dev3pack.xyz/  
 - Explorer (Devnet): https://explorer.solana.com/?cluster=devnet  

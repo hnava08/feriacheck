@@ -98,8 +98,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         className="border-t border-[var(--line)] bg-[var(--bg)]"
         style={{ padding: "2rem var(--pad) 2.75rem" }}
       >
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-end justify-between gap-4">
           <Logo size={36} />
+          <nav className="flex flex-wrap gap-4 text-sm" aria-label="Legal">
+            <Link href="/privacidad" className="fc-nav-link">
+              Privacidad
+            </Link>
+            <Link href="/terminos" className="fc-nav-link">
+              Términos
+            </Link>
+          </nav>
         </div>
         <p
           className="fc-brand mx-auto mt-10 max-w-5xl overflow-hidden text-[clamp(3.5rem,14vw,7.5rem)] leading-none"
