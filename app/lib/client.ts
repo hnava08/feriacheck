@@ -72,20 +72,20 @@ export function createFeriaCheckClient(actorPubkey: string | null): FeriaCheckCl
 
   return {
     async createHold(input: CreateHoldInput): Promise<string> {
-      if (!actorPubkey) throw new Error("Conectá Phantom para crear el apartado.");
+      if (!actorPubkey) throw new Error("Conectá tu wallet para crear el apartado.");
       const { signature } = demoCreate({ ...input, seller: actorPubkey });
       return signature;
     },
     async acceptHold(holdPda: string): Promise<string> {
-      if (!actorPubkey) throw new Error("Conectá Phantom para aceptar.");
+      if (!actorPubkey) throw new Error("Conectá tu wallet para aceptar.");
       return demoAccept(holdPda, actorPubkey);
     },
     async completeHold(holdPda: string): Promise<string> {
-      if (!actorPubkey) throw new Error("Conectá Phantom para completar.");
+      if (!actorPubkey) throw new Error("Conectá tu wallet para completar.");
       return demoComplete(holdPda, actorPubkey);
     },
     async cancelHold(holdPda: string): Promise<string> {
-      if (!actorPubkey) throw new Error("Conectá Phantom para cancelar.");
+      if (!actorPubkey) throw new Error("Conectá tu wallet para cancelar.");
       return demoCancel(holdPda, actorPubkey);
     },
     async fetchHold(holdPda: string): Promise<HoldAccount | null> {
@@ -100,16 +100,16 @@ export function createFeriaCheckClient(actorPubkey: string | null): FeriaCheckCl
 /** @deprecated Preferí createFeriaCheckClient(wallet). Se mantiene para imports viejos. */
 export const feriaCheckClient: FeriaCheckClient = createFeriaCheckClient(null);
 
-/** Dato mock estático (comprobante de ejemplo / seed visual) */
+/** Comprobante de ejemplo (ruta /proof/demo) */
 export const MOCK_HOLD: HoldAccount = {
   publicKey: "demo",
-  holdId: 1,
-  seller: "11111111111111111111111111111111",
-  buyer: "So11111111111111111111111111111111111111112",
-  itemTitle: "iPhone 12 — Feria La Ramada",
-  itemDescription: "Seña acordada en feria. Retiro domingo en el puesto.",
+  holdId: 14,
+  seller: "HN7cABqLq46Es1jh92dQQisAq662SmxELLLsHHe4YWrH",
+  buyer: "vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg",
+  itemTitle: "iPhone 12",
+  itemDescription: "Retiro domingo en el puesto. Seña acordada en feria.",
   depositAmount: 50000,
   status: HoldStatus.Pending,
-  createdAt: Math.floor(Date.now() / 1000),
+  createdAt: Math.floor(Date.now() / 1000) - 60 * 60 * 26,
   bump: 255,
 };

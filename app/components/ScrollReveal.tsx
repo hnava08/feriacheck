@@ -1,63 +1,55 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { motion, useReducedMotion, type HTMLMotionProps } from "framer-motion";
+import type { ReactNode } from "react";
 
 type ScrollRevealProps = {
   children: ReactNode;
   className?: string;
-  style?: CSSProperties;
   delay?: number;
-  as?: "div" | "section" | "li" | "article" | "header";
+  /** Dirección del reveal */
+  from?: "up" | "down" | "left" | "right" | "none";
+  once?: boolean;
+  amount?: number;
+  as?: "div" | "section" | "li" | "article" | "header" | "p" | "h2" | "h3";
 };
 
-/** Fallback de scroll reveal cuando animation-timeline no está disponible. */
+const OFFSET = {
+  up: { y: 28, x: 0 },
+  down: { y: -20, x: 0 },
+  left: { y: 0, x: 24 },
+  right: { y: 0, x: -24 },
+  none: { y: 0, x: 0 },
+} as const;
+
+/**
+ * Scroll reveal — solo transform, nunca opacity.
+ * (opacity se quedaba a medias y dejaba el texto fantasma)
+ */
 export function ScrollReveal({
   children,
   className = "",
-  style,
   delay = 0,
-  as: Tag = "div",
+  from = "up",
+  once = true,
+  amount = 0.2,
+  as = "div",
 }: ScrollRevealProps) {
-  const ref = useRef<HTMLElement | null>(null);
+  const reduce = useReducedMotion();
+  const Tag = motion[as] as typeof motion.div;
+  const off = OFFSET[from];
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+  const props: HTMLMotionProps<"div"> = {
+    className: className.trim() || undefined,
+    initial: reduce ? false : { transform: `translate(${off.x}px, ${off.y}px)` },
+    whileInView: { transform: "translate(0px, 0px)" },
+    viewport: { once, amount, margin: "0px 0px -8% 0px" },
+    transition: {
+      duration: reduce ? 0 : 0.5,
+      delay: reduce ? 0 : delay / 1000,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  };
 
-    const supportsTimeline =
-      typeof CSS !== "undefined" &&
-      CSS.supports("animation-timeline", "view()");
-
-    if (supportsTimeline) {
-      el.classList.add("fc-scroll-rise");
-      if (delay) el.style.animationDelay = `${delay}ms`;
-      return;
-    }
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.classList.add("is-inview");
-          io.disconnect();
-        }
-      },
-      { threshold: 0.18, rootMargin: "0px 0px -8% 0px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [delay]);
-
-  return (
-    <Tag
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ref={ref as any}
-      className={`fc-reveal-base ${className}`.trim()}
-      style={{
-        ...style,
-        ["--reveal-delay" as string]: `${delay}ms`,
-      }}
-    >
-      {children}
-    </Tag>
-  );
+  return <Tag {...props}>{children}</Tag>;
 }

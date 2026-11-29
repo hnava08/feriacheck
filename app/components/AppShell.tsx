@@ -22,54 +22,67 @@ const NAV = [
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
   const [overHero, setOverHero] = useState(isHome);
 
   useEffect(() => {
-    if (!isHome) {
-      setOverHero(false);
-      return;
-    }
-    const onScroll = () => setOverHero(window.scrollY < window.innerHeight * 0.72);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      if (isHome) {
+        // Mientras el hero (foto oscura) sigue detrás de la nav
+        setOverHero(y < window.innerHeight * 0.55);
+      } else {
+        setOverHero(false);
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [isHome]);
 
+  const navClass = [
+    "fc-sticky-nav",
+    scrolled ? "fc-sticky-nav--scrolled" : "",
+    overHero ? "fc-sticky-nav--over-hero" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <div className="min-h-dvh">
-      <header
-        className={`fc-glass sticky top-0 z-40 ${overHero ? "fc-glass--over-hero" : ""}`}
-      >
-        <div
-          className="mx-auto flex max-w-5xl items-center justify-between gap-3"
-          style={{ padding: "0.85rem var(--pad)" }}
-        >
-          <Link href="/" className="shrink-0">
-            <Logo />
+      <header className={navClass}>
+        <div className="fc-sticky-nav__bar">
+          <Link href="/" className="fc-logo-link shrink-0">
+            <Logo size={scrolled ? 36 : 44} />
           </Link>
-          <nav className="hidden items-center gap-6 text-[var(--step-small)] font-medium md:flex">
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="transition-opacity hover:opacity-100 opacity-80"
-              >
-                {item.label}
-              </Link>
-            ))}
+          <nav className="fc-sticky-nav__links hidden md:flex" aria-label="Principal">
+            {NAV.map((item) => {
+              const active =
+                pathname === item.href ||
+                (item.href !== "/proof/demo" && pathname.startsWith(item.href));
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`fc-nav-link ${active ? "is-active" : ""}`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
           <WalletMultiButton />
         </div>
         <nav
-          className="mx-auto flex max-w-5xl gap-4 overflow-x-auto pb-3 text-[var(--step-small)] font-medium md:hidden"
-          style={{ paddingInline: "var(--pad)" }}
+          className="fc-sticky-nav__mobile md:hidden"
           aria-label="Secciones"
         >
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap opacity-80 transition-opacity hover:opacity-100"
+              className="fc-nav-link whitespace-nowrap"
             >
               {item.label}
             </Link>
@@ -90,20 +103,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <footer
-        className="border-t border-[var(--line)] bg-[var(--bg-elevated)]"
+        className="border-t border-[var(--line)] bg-[var(--bg)]"
         style={{ padding: "2rem var(--pad) 2.75rem" }}
       >
-        <div className="mx-auto flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-2">
-            <Logo />
-            <p className="text-[var(--step-small)] text-[var(--muted)]">
-              Santa Cruz · Solana Devnet · Dev3pack Bolivia
-            </p>
-          </div>
-          <p className="max-w-md text-[11px] leading-snug text-[var(--muted)]">
-            Plaza 24 de Septiembre y Catedral San Lorenzo: Wikimedia Commons,
-            CC BY-SA. Equipetrol: EEJCC, CC BY-SA 4.0.
-          </p>
+        <div className="mx-auto max-w-5xl">
+          <Logo size={36} />
         </div>
         <p
           className="fc-brand mx-auto mt-10 max-w-5xl overflow-hidden text-[clamp(3.5rem,14vw,7.5rem)] leading-none"

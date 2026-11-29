@@ -11,7 +11,7 @@ import {
   type HoldAccount,
 } from "./feriacheck";
 
-const STORAGE_KEY = "feriacheck.demo.holds.v1";
+const STORAGE_KEY = "feriacheck.demo.holds.v3";
 
 function canUseStorage(): boolean {
   return typeof window !== "undefined" && !!window.localStorage;
@@ -36,10 +36,10 @@ function writeAll(holds: HoldAccount[]) {
 
 function seedIfEmpty(holds: HoldAccount[]): HoldAccount[] {
   if (holds.length > 0) return holds;
-  // Pubkeys válidas (system + WSOL) solo para seed visual de demo
-  const seller = "11111111111111111111111111111111";
-  const buyer = "So11111111111111111111111111111111111111112";
-  const holdId = 1;
+  // Wallets de ejemplo (base58 válidas) — no usar WSOL (So1111…) en UI
+  const seller = "HN7cABqLq46Es1jh92dQQisAq662SmxELLLsHHe4YWrH";
+  const buyer = "vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg";
+  const holdId = 14;
   let publicKey = "demo-hold-seed";
   try {
     publicKey = getHoldPda(getProgramId(), seller, holdId)[0].toBase58();
@@ -51,11 +51,11 @@ function seedIfEmpty(holds: HoldAccount[]): HoldAccount[] {
     holdId,
     seller,
     buyer,
-    itemTitle: "iPhone 12 — Feria La Ramada",
-    itemDescription: "Seña acordada en feria. Retiro domingo en el puesto.",
+    itemTitle: "iPhone 12",
+    itemDescription: "Retiro domingo en el puesto. Seña acordada en feria.",
     depositAmount: 50000,
     status: HoldStatus.Pending,
-    createdAt: Math.floor(Date.now() / 1000) - 3600,
+    createdAt: Math.floor(Date.now() / 1000) - 60 * 60 * 26,
     bump: 255,
   };
   writeAll([seed]);

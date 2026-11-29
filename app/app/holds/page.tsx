@@ -69,7 +69,7 @@ export default function HoldsPage() {
       {!connected ? (
         <div className="fc-panel space-y-3">
           <p className="fc-muted">
-            Conectá Phantom para ver tus apartados como vendedor o comprador.
+            Conectá tu wallet para ver tus apartados como vendedor o comprador.
           </p>
           {demo ? (
             <button
@@ -102,7 +102,7 @@ export default function HoldsPage() {
         </div>
       ) : null}
 
-      <ul className="space-y-4">
+      <ul className="fc-hold-list">
         {holds.map((h) => (
           <HoldCard
             key={String(h.publicKey)}

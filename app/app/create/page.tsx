@@ -14,12 +14,11 @@ import { useFeriaCheck } from "@/lib/useFeriaCheck";
 
 export default function CreatePage() {
   const { connected, publicKey } = useWallet();
-  const { client, demo } = useFeriaCheck();
+  const { client } = useFeriaCheck();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [buyer, setBuyer] = useState("");
-  const [depositBs, setDepositBs] = useState("50");
-  const [holdId, setHoldId] = useState(() => String(Date.now() % 1_000_000));
+  const [depositBs, setDepositBs] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [createdPda, setCreatedPda] = useState<string | null>(null);
@@ -30,7 +29,7 @@ export default function CreatePage() {
     setCreatedPda(null);
 
     if (!connected || !publicKey) {
-      setError("Conectá Phantom (Devnet) primero.");
+      setError("Conectá tu wallet primero.");
       return;
     }
 
@@ -54,16 +53,19 @@ export default function CreatePage() {
       return;
     }
 
+    // Hold ID lo asigna la app (seed de la PDA); el usuario no lo edita.
+    const nextHoldId = Date.now() % 1_000_000_000;
+
     setPending(true);
     try {
       await client.createHold({
-        holdId: Number(holdId),
+        holdId: nextHoldId,
         buyer: buyerTrim,
         itemTitle: titleTrim,
         itemDescription: description.trim(),
         depositAmount,
       });
-      const [pda] = getHoldPda(getProgramId(), publicKey, Number(holdId));
+      const [pda] = getHoldPda(getProgramId(), publicKey, nextHoldId);
       setCreatedPda(pda.toBase58());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error al crear");
@@ -78,17 +80,14 @@ export default function CreatePage() {
         <p className="fc-kicker">Paso 1 · Vendedor</p>
         <h1 className="fc-head">Crear apartado</h1>
         <p className="fc-lead">
-          Registrá la seña del ítem. En el MVP{" "}
-          <strong className="font-semibold text-[var(--ink)]">no se mueve plata</strong>
-          : queda el comprobante
-          {demo ? " (demo local)" : " en Devnet"}.
+          Registrá la seña del ítem.{" "}
+          <strong className="font-semibold text-[var(--ink)]">No se mueve plata</strong>
+          : queda el comprobante de lo acordado.
         </p>
       </header>
 
       {!connected ? (
-        <div className="fc-banner">
-          Conectá Phantom arriba a la derecha para firmar como vendedor.
-        </div>
+        <div className="fc-banner">Conectá tu wallet para crear el apartado.</div>
       ) : null}
 
       {createdPda ? (
@@ -118,7 +117,7 @@ export default function CreatePage() {
                 setTitle("");
                 setDescription("");
                 setBuyer("");
-                setHoldId(String(Date.now() % 1_000_000));
+                setDepositBs("");
               }}
             >
               Crear otro
@@ -137,7 +136,7 @@ export default function CreatePage() {
               maxLength={TITLE_MAX}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Ej. iPhone 12 — La Ramada"
+              placeholder="Ej. iPhone 12"
               className="fc-field"
             />
             <p className="mt-1 text-[var(--step-small)] text-[var(--muted)]">
@@ -175,39 +174,21 @@ export default function CreatePage() {
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="fc-label" htmlFor="deposit">
-                Seña (Bs)
-              </label>
-              <input
-                id="deposit"
-                required
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={depositBs}
-                onChange={(e) => setDepositBs(e.target.value)}
-                className="fc-field"
-              />
-            </div>
-            <div>
-              <label className="fc-label" htmlFor="holdId">
-                Hold ID
-              </label>
-              <input
-                id="holdId"
-                required
-                type="number"
-                min="0"
-                value={holdId}
-                onChange={(e) => setHoldId(e.target.value)}
-                className="fc-field"
-              />
-              <p className="mt-1 text-[var(--step-small)] text-[var(--muted)]">
-                Identificador único con tu wallet.
-              </p>
-            </div>
+          <div>
+            <label className="fc-label" htmlFor="deposit">
+              Seña (Bs)
+            </label>
+            <input
+              id="deposit"
+              required
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={depositBs}
+              onChange={(e) => setDepositBs(e.target.value)}
+              placeholder="50"
+              className="fc-field"
+            />
           </div>
 
           {error ? (
