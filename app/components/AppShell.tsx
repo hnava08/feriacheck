@@ -1,22 +1,14 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { DemoBanner } from "@/components/DemoBanner";
 import { Logo } from "@/components/Logo";
-
-const WalletMultiButton = dynamic(
-  async () =>
-    (await import("@solana/wallet-adapter-react-ui")).WalletMultiButton,
-  { ssr: false }
-);
+import { WalletButton } from "@/components/WalletButton";
 
 const NAV = [
   { href: "/create", label: "Crear" },
   { href: "/holds", label: "Mis apartados" },
-  { href: "/proof/demo", label: "Comprobante" },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -59,8 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav className="fc-sticky-nav__links hidden md:flex" aria-label="Principal">
             {NAV.map((item) => {
               const active =
-                pathname === item.href ||
-                (item.href !== "/proof/demo" && pathname.startsWith(item.href));
+                pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <Link
                   key={item.href}
@@ -72,7 +63,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <WalletMultiButton />
+          <div className="fc-wallet-slot">
+            <WalletButton />
+          </div>
         </div>
         <nav
           className="fc-sticky-nav__mobile md:hidden"
@@ -97,7 +90,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           className="mx-auto w-full max-w-5xl"
           style={{ padding: "clamp(1.75rem, 5vw, 3.25rem) var(--pad) 4rem" }}
         >
-          <DemoBanner />
           {children}
         </main>
       )}

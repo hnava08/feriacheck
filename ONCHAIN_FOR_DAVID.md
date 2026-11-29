@@ -24,11 +24,10 @@ Steven dejó el programa Anchor en `programs/feriacheck/`.
 
 El `id` de `/proof/[id]` puede ser la **pubkey de la PDA** del hold (recomendado para share link), o `seller + holdId` y derivar con `getHoldPda`.
 
-## Pendiente de Steven / Harold
+## Estado integración (Harold)
 
-- [ ] Instalar Anchor + Solana CLI  
-- [ ] `anchor build` + `anchor deploy` Devnet  
-- [ ] Pegar Program ID real en `.env` / `declare_id!` / IDL  
-- [ ] Harold: reemplazar stubs de `feriaCheckClient` con llamadas reales  
+- [x] Program ID Devnet: `DZ4KvFVXq8eikPmHg2vhNYAUecWGck7vCKhipKcBTwX2`
+- [x] IDL en `app/lib/idl/feriacheck.json`
+- [x] Cliente Anchor: `app/lib/anchorClient.ts` (`NEXT_PUBLIC_DEMO_MODE=false`)
 
-Hasta entonces, UI con mocks + copy Santa Cruz.
+Demo local: `NEXT_PUBLIC_DEMO_MODE=true` en `app/.env.local`.

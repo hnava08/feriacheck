@@ -52,8 +52,7 @@ export type CreateHoldInput = {
 };
 
 /**
- * Stubs de integración — Harold los conecta al IDL/Program ID real.
- * David puede UI contra estas firmas.
+ * Firmas del cliente (demo localStorage o chain Anchor).
  */
 export type FeriaCheckClient = {
   createHold: (input: CreateHoldInput) => Promise<string>;

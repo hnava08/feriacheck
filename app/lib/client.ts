@@ -1,18 +1,24 @@
 /**
  * Cliente FeriaCheck.
  *
- * - DEMO (default): localStorage con las mismas firmas del contrato.
- * - CHAIN: stubs tipados para que Harold conecte IDL + Program ID real.
+ * - DEMO: localStorage (NEXT_PUBLIC_DEMO_MODE !== "false")
+ * - CHAIN: IDL + Program ID Devnet (Harold)
  *
  * Apagar demo: NEXT_PUBLIC_DEMO_MODE=false en app/.env.local
  */
 
+import type { Connection } from "@solana/web3.js";
 import type {
   CreateHoldInput,
   FeriaCheckClient,
   HoldAccount,
 } from "./feriacheck";
-import { HoldStatus, getProgramId } from "./feriacheck";
+import { HoldStatus } from "./feriacheck";
+import {
+  createChainClient,
+  defaultConnection,
+  type ChainWallet,
+} from "./anchorClient";
 import {
   demoAccept,
   demoCancel,
@@ -26,49 +32,28 @@ export function isDemoMode(): boolean {
   return process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
 }
 
-const notReady = (action: string): never => {
-  const id = getProgramId();
-  throw new Error(
-    id
-      ? `No pudimos completar ${action}. Probá de nuevo en unos segundos.`
-      : "La red todavía se está configurando. Volvé a intentar en un momento."
-  );
-};
-
-/** Cliente on-chain — Harold reemplaza los cuerpos */
-const chainClient: FeriaCheckClient = {
-  async createHold(_input: CreateHoldInput): Promise<string> {
-    void _input;
-    return notReady("createHold");
-  },
-  async acceptHold(_holdPda: string): Promise<string> {
-    void _holdPda;
-    return notReady("acceptHold");
-  },
-  async completeHold(_holdPda: string): Promise<string> {
-    void _holdPda;
-    return notReady("completeHold");
-  },
-  async cancelHold(_holdPda: string): Promise<string> {
-    void _holdPda;
-    return notReady("cancelHold");
-  },
-  async fetchHold(_holdPda: string): Promise<HoldAccount | null> {
-    void _holdPda;
-    return notReady("fetchHold");
-  },
-  async listHoldsForWallet(_wallet: string): Promise<HoldAccount[]> {
-    void _wallet;
-    return notReady("listHoldsForWallet");
-  },
+export type CreateClientOpts = {
+  actorPubkey: string | null;
+  connection?: Connection | null;
+  wallet?: ChainWallet | null;
 };
 
 /**
- * Cliente ligado a la wallet del actor (necesario en demo para seller/buyer).
- * En chain real, el signer sale del wallet adapter dentro de cada método.
+ * Cliente ligado a la wallet del actor.
+ * En chain, hace falta connection + wallet adapter (signers).
  */
-export function createFeriaCheckClient(actorPubkey: string | null): FeriaCheckClient {
-  if (!isDemoMode()) return chainClient;
+export function createFeriaCheckClient(opts: CreateClientOpts): FeriaCheckClient {
+  const { actorPubkey, connection, wallet } = opts;
+
+  if (!isDemoMode()) {
+    const conn = connection ?? defaultConnection();
+    const w: ChainWallet = wallet ?? {
+      publicKey: null,
+      signTransaction: async (tx) => tx,
+      signAllTransactions: async (txs) => txs,
+    };
+    return createChainClient(conn, w);
+  }
 
   return {
     async createHold(input: CreateHoldInput): Promise<string> {
@@ -91,18 +76,20 @@ export function createFeriaCheckClient(actorPubkey: string | null): FeriaCheckCl
     async fetchHold(holdPda: string): Promise<HoldAccount | null> {
       return demoFetch(holdPda);
     },
-    async listHoldsForWallet(wallet: string): Promise<HoldAccount[]> {
-      return demoListForWallet(wallet);
+    async listHoldsForWallet(walletAddr: string): Promise<HoldAccount[]> {
+      return demoListForWallet(walletAddr);
     },
   };
 }
 
-/** @deprecated Preferí createFeriaCheckClient(wallet). Se mantiene para imports viejos. */
-export const feriaCheckClient: FeriaCheckClient = createFeriaCheckClient(null);
+/** @deprecated Preferí createFeriaCheckClient({...}). */
+export const feriaCheckClient: FeriaCheckClient = createFeriaCheckClient({
+  actorPubkey: null,
+});
 
-/** Comprobante de ejemplo (ruta /proof/demo) */
-export const MOCK_HOLD: HoldAccount = {
-  publicKey: "demo",
+/** Solo para preview visual en el home (no es ruta pública). */
+export const PREVIEW_HOLD: HoldAccount = {
+  publicKey: "",
   holdId: 14,
   seller: "HN7cABqLq46Es1jh92dQQisAq662SmxELLLsHHe4YWrH",
   buyer: "vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg",

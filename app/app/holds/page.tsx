@@ -4,22 +4,20 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { HoldCard } from "@/components/HoldCard";
-import { demoListAll } from "@/lib/demoStore";
 import { type HoldAccount } from "@/lib/feriacheck";
 import { useFeriaCheck } from "@/lib/useFeriaCheck";
 
 export default function HoldsPage() {
   const { connected } = useWallet();
-  const { client, demo, wallet } = useFeriaCheck();
+  const { client, wallet } = useFeriaCheck();
   const [holds, setHolds] = useState<HoldAccount[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [showAllDemo, setShowAllDemo] = useState(false);
 
   const load = useCallback(async () => {
     setError(null);
     if (!connected || !wallet) {
-      setHolds(demo && showAllDemo ? demoListAll() : []);
+      setHolds([]);
       return;
     }
     try {
@@ -29,7 +27,7 @@ export default function HoldsPage() {
       setError(err instanceof Error ? err.message : "Error al listar");
       setHolds([]);
     }
-  }, [client, connected, demo, showAllDemo, wallet]);
+  }, [client, connected, wallet]);
 
   useEffect(() => {
     void load();
@@ -71,15 +69,6 @@ export default function HoldsPage() {
           <p className="fc-muted">
             Conectá tu wallet para ver tus apartados como vendedor o comprador.
           </p>
-          {demo ? (
-            <button
-              type="button"
-              className="fc-btn fc-btn--ghost"
-              onClick={() => setShowAllDemo((v) => !v)}
-            >
-              {showAllDemo ? "Ocultar ejemplo" : "Ver apartado de ejemplo"}
-            </button>
-          ) : null}
         </div>
       ) : null}
 

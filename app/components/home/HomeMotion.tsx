@@ -15,7 +15,7 @@ import {
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Comprobante } from "@/components/Comprobante";
 import { ScrollReveal } from "@/components/ScrollReveal";
-import { MOCK_HOLD } from "@/lib/client";
+import { PREVIEW_HOLD } from "@/lib/client";
 import { HoldStatus } from "@/lib/feriacheck";
 
 const STEPS = [
@@ -167,8 +167,8 @@ function Hero() {
             <Link href="/create" className="fc-btn fc-btn--on-dark">
               Crear apartado
             </Link>
-            <Link href="/proof/demo" className="fc-btn fc-btn--ghost-on-dark">
-              Ver comprobante
+            <Link href="/holds" className="fc-btn fc-btn--ghost-on-dark">
+              Mis apartados
             </Link>
           </div>
         </ScrollReveal>
@@ -323,9 +323,10 @@ function ProofPinned() {
               transition={{ type: "spring", duration: 0.45, bounce: 0.18 }}
             >
               <Comprobante
-                hold={MOCK_HOLD}
+                hold={PREVIEW_HOLD}
                 statusOverride={stage.status}
                 statusLabelOverride={stage.label}
+                proofUrl="/create"
               />
             </motion.div>
 
@@ -342,8 +343,8 @@ function ProofPinned() {
                   <p className="fc-proof-panel__copy">{stage.copy}</p>
                 </motion.div>
               </AnimatePresence>
-              <Link href="/proof/demo" className="fc-btn mt-5 inline-flex">
-                Abrir comprobante
+              <Link href="/create" className="fc-btn mt-5 inline-flex">
+                Crear apartado
               </Link>
             </div>
           </aside>

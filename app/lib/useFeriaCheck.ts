@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useWallet } from "@solana/wallet-adapter-react";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { createFeriaCheckClient, isDemoMode } from "./client";
 import type { FeriaCheckClient } from "./feriacheck";
 
@@ -10,11 +10,20 @@ export function useFeriaCheck(): {
   demo: boolean;
   wallet: string | null;
 } {
-  const { publicKey } = useWallet();
-  const wallet = publicKey?.toBase58() ?? null;
-  const client = useMemo(
-    () => createFeriaCheckClient(wallet),
-    [wallet]
-  );
-  return { client, demo: isDemoMode(), wallet };
+  const { connection } = useConnection();
+  const { publicKey, signTransaction, signAllTransactions } = useWallet();
+  const walletAddr = publicKey?.toBase58() ?? null;
+
+  const client = useMemo((): FeriaCheckClient => {
+    return createFeriaCheckClient({
+      actorPubkey: walletAddr,
+      connection,
+      wallet:
+        publicKey && signTransaction && signAllTransactions
+          ? { publicKey, signTransaction, signAllTransactions }
+          : null,
+    });
+  }, [connection, publicKey, signAllTransactions, signTransaction, walletAddr]);
+
+  return { client, demo: isDemoMode(), wallet: walletAddr };
 }

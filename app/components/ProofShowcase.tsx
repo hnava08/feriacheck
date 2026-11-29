@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Comprobante } from "@/components/Comprobante";
 import { ScrollReveal } from "@/components/ScrollReveal";
-import { MOCK_HOLD } from "@/lib/client";
+import { PREVIEW_HOLD } from "@/lib/client";
 import { HoldStatus } from "@/lib/feriacheck";
 
 const STAGES = [
@@ -72,17 +72,18 @@ export function ProofShowcase() {
         <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:items-start">
           <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
             <Comprobante
-              hold={MOCK_HOLD}
+              hold={PREVIEW_HOLD}
               statusOverride={stage.status}
               statusLabelOverride={stage.label}
+              proofUrl="/create"
             />
 
             <p className="mt-5 max-w-sm font-[family-name:var(--font-display)] text-2xl leading-tight tracking-tight text-[var(--ink)]">
               {stage.title}
             </p>
             <p className="mt-2 max-w-sm text-[var(--muted)]">{stage.copy}</p>
-            <Link href="/proof/demo" className="fc-btn mt-6 inline-flex">
-              Abrir comprobante
+            <Link href="/create" className="fc-btn mt-6 inline-flex">
+              Crear apartado
             </Link>
           </div>
 

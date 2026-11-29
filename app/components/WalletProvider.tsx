@@ -1,34 +1,34 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
 import {
   ConnectionProvider,
   WalletProvider as SolanaWalletProvider,
 } from "@solana/wallet-adapter-react";
 import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
-import { WalletError, WalletNotReadyError } from "@solana/wallet-adapter-base";
+import {
+  type Adapter,
+  WalletError,
+  WalletNotReadyError,
+} from "@solana/wallet-adapter-base";
 import { PhantomWalletAdapter } from "@solana/wallet-adapter-phantom";
 import { getRpcUrl } from "@/lib/feriacheck";
 
 import "@solana/wallet-adapter-react-ui/styles.css";
 
-/** Siempre envuelve con el contexto (evita errores SSR). Adapters solo en cliente. */
+/**
+ * Chrome + extensión Phantom: modal normal.
+ * Safari / móvil: el botón morado (WalletButton) — no redirigir a descargar acá.
+ * (No usamos @solana-mobile/*: rompe el build y solo aplica a Android.)
+ */
 export function WalletProvider({ children }: { children: ReactNode }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-
   const endpoint = useMemo(() => getRpcUrl(), []);
-  const wallets = useMemo(
-    () => (mounted ? [new PhantomWalletAdapter()] : []),
-    [mounted]
-  );
+  const wallets = useMemo((): Adapter[] => [new PhantomWalletAdapter()], []);
 
-  // Next.js trata console.error como overlay en dev.
-  // WalletNotReadyError = Phantom no instalada / aún cargando — no es un crash.
   const onError = useCallback((error: WalletError) => {
     if (error instanceof WalletNotReadyError) {
       console.warn(
-        "Wallet no lista. Instalá o abrí Phantom e intentá de nuevo."
+        "[wallet] Phantom no listo. En Safari/móvil usá el Select Wallet morado; en PC, Chrome + extensión."
       );
       return;
     }
@@ -40,6 +40,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       <SolanaWalletProvider
         wallets={wallets}
         autoConnect={false}
+        localStorageKey="feriacheck-wallet"
         onError={onError}
       >
         <WalletModalProvider>{children}</WalletModalProvider>

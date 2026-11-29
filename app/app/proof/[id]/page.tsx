@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Comprobante } from "@/components/Comprobante";
-import { MOCK_HOLD } from "@/lib/client";
 import { explorerAddressUrl, type HoldAccount } from "@/lib/feriacheck";
 import { useFeriaCheck } from "@/lib/useFeriaCheck";
 
@@ -19,13 +18,18 @@ export default function ProofPage() {
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      if (!id) return;
+      if (!id || id === "demo") {
+        if (!cancelled) {
+          setHold(null);
+          setError("No encontramos ese comprobante.");
+        }
+        return;
+      }
       setError(null);
       try {
         const data = await client.fetchHold(id);
         if (!cancelled) {
           if (data) setHold(data);
-          else if (id === "demo") setHold({ ...MOCK_HOLD, publicKey: "demo" });
           else {
             setHold(null);
             setError("No encontramos ese comprobante.");
@@ -34,8 +38,7 @@ export default function ProofPage() {
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "Error al cargar");
-          if (id === "demo") setHold({ ...MOCK_HOLD, publicKey: "demo" });
-          else setHold(null);
+          setHold(null);
         }
       }
     }
@@ -81,31 +84,20 @@ export default function ProofPage() {
         </p>
       </header>
 
-      {error ? (
-        <p
-          className="rounded-[var(--radius)] px-3 py-2 text-sm text-center"
-          style={{ background: "var(--warm-soft)", color: "var(--warm)" }}
-        >
-          {error}
-        </p>
-      ) : null}
-
       <Comprobante hold={hold} className="fc-recibo--page" />
 
       <div className="fc-recibo-actions">
         <button type="button" className="fc-btn" onClick={copyLink}>
           {copied ? "Link copiado" : "Copiar link"}
         </button>
-        {hold.publicKey !== "demo" ? (
-          <a
-            href={explorerAddressUrl(hold.publicKey)}
-            target="_blank"
-            rel="noreferrer"
-            className="fc-btn fc-btn--ghost"
-          >
-            Ver en Explorer
-          </a>
-        ) : null}
+        <a
+          href={explorerAddressUrl(hold.publicKey)}
+          target="_blank"
+          rel="noreferrer"
+          className="fc-btn fc-btn--ghost"
+        >
+          Ver en Explorer
+        </a>
       </div>
 
       <div className="fc-proof-legend">

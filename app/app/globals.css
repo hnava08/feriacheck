@@ -142,7 +142,7 @@ textarea {
 .fc-sticky-nav {
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: 200;
   transition:
     background 280ms var(--ease-soft),
     box-shadow 280ms var(--ease-soft),
@@ -151,6 +151,8 @@ textarea {
   background: transparent;
   border-bottom: 1px solid transparent;
   font-family: var(--font-sans);
+  /* El hero sube con margin negativo; la nav debe seguir recibiendo clicks */
+  isolation: isolate;
 }
 
 .fc-sticky-nav__bar {
@@ -1351,18 +1353,48 @@ textarea.fc-field {
 }
 
 /* Wallet adapter */
+.fc-wallet-slot {
+  position: relative;
+  z-index: 60;
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+
+.fc-wallet-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+.fc-sticky-nav {
+  pointer-events: none;
+}
+
+.fc-sticky-nav__bar,
+.fc-sticky-nav__mobile,
+.fc-sticky-nav__links,
+.fc-logo-link,
+.fc-wallet-slot,
+.fc-nav-link,
+.wallet-adapter-button-trigger {
+  pointer-events: auto;
+}
+
 .wallet-adapter-button {
   height: 44px !important;
   border-radius: var(--radius) !important;
   background: var(--accent) !important;
   color: var(--accent-ink) !important;
-  font-family: var(--font-serif) !important;
+  font-family: var(--font-sans) !important;
   font-weight: 500 !important;
   font-size: 0.95rem !important;
   transition: transform 120ms var(--ease-soft) !important;
+  cursor: pointer !important;
 }
 
-.fc-glass--over-hero .wallet-adapter-button {
+.fc-sticky-nav--over-hero .wallet-adapter-button {
   background: #fff !important;
   color: var(--ink) !important;
 }
@@ -1371,8 +1403,42 @@ textarea.fc-field {
   background: color-mix(in oklab, var(--accent) 86%, black) !important;
 }
 
-.fc-glass--over-hero .wallet-adapter-button:not([disabled]):hover {
-  background: #fff !important;
+.fc-sticky-nav--over-hero .wallet-adapter-button:not([disabled]):hover {
+  background: #f5f5f7 !important;
+}
+
+/* Misma forma que Select Wallet; lila = abrir Phantom (después del rojo para ganar) */
+.wallet-adapter-button.fc-btn--wallet-phantom,
+.fc-btn--wallet-phantom {
+  height: 44px !important;
+  min-height: 44px;
+  padding: 0 1.15rem !important;
+  border: none;
+  border-radius: var(--radius) !important;
+  background: #ab9ff2 !important;
+  color: #1a1225 !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  font-size: 0.95rem !important;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 120ms var(--ease-soft), background 160ms ease !important;
+}
+
+.wallet-adapter-button.fc-btn--wallet-phantom:hover,
+.fc-btn--wallet-phantom:hover {
+  background: #c4b8ff !important;
+  color: #1a1225 !important;
+}
+
+.fc-btn--wallet-phantom:active {
+  transform: scale(0.98);
+}
+
+.fc-sticky-nav--over-hero .wallet-adapter-button.fc-btn--wallet-phantom,
+.fc-sticky-nav--over-hero .fc-btn--wallet-phantom {
+  background: #ab9ff2 !important;
+  color: #1a1225 !important;
 }
 
 .wallet-adapter-button:active {
@@ -1380,7 +1446,16 @@ textarea.fc-field {
 }
 
 .wallet-adapter-modal-wrapper {
-  font-family: var(--font-serif) !important;
+  font-family: var(--font-sans) !important;
+  z-index: 10000 !important;
+}
+
+.wallet-adapter-modal {
+  z-index: 10001 !important;
+}
+
+.wallet-adapter-modal-overlay {
+  z-index: 10000 !important;
 }
 
 /* ——— Mis apartados: ticket stub (forma de la imagen) ——— */

@@ -32,7 +32,7 @@ type ComprobanteProps = {
 };
 
 function buildProofPath(publicKey: string): string {
-  return `/proof/${publicKey || "demo"}`;
+  return publicKey ? `/proof/${publicKey}` : "/create";
 }
 
 /**
